@@ -27,20 +27,33 @@ docker-compose %COMPOSE_PART% up -d --force-recreate --build
 
 echo Ollama has been installed and is accessible on http://localhost:11434
 
+REM --- MODEL INFO ---
 echo Find and download models here: https://ollama.com/library
+echo =======================================================
+echo  RECOMMENDED MODELS INFO:
+echo  1. granite3.1-dense:2b : Ultra-light, fast, 
+echo     perfect for testing and simple agents.
+echo  2. llava-phi3 : Vision model, capable of 
+echo     analyzing images as well as text.
+echo =======================================================
+echo.
 
+:custom_model
+set "model_name="
+set /p "custom_answer=Do you want to install a specific model (y/N)? "
 
-REM Pull the models into Ollama
-set /p answer=Do you want to install granite3.1-dense:2b model into Ollama (y/N)? 
-if /i "%answer%" EQU "Y" (
-  echo Installing granite3.1-dense:2b as a model in Ollama...
-  docker exec -it ollama ollama pull granite3.1-dense:2b
-)
+if /i "%custom_answer%" NEQ "Y" goto end_script
 
-set /p answer=Do you want to be able to use image as input and install llava-phi3 model into Ollama (y/N)? 
-if /i "%answer%" EQU "Y" (
-  echo Installing llava-phi3 as a model in Ollama...
-  docker exec -it ollama ollama pull llava-phi3
-)
+set /p "model_name=Enter the exact Ollama model name (e.g., granite3.1-dense:2b): "
+if "!model_name!" EQU "" goto custom_model
+
+echo [INFO] Installing %model_name% in Ollama...
+docker exec -it ollama ollama pull %model_name%
+
+echo.
+set /p "another=Do you want to install another model (y/N)? "
+if /i "%another%" EQU "Y" goto custom_model
+
+:end_script
 
 echo Remember to copy the scripts/ollama.bat file to the windows folder if you want use the ollama command as usual even though it is running in Docker
